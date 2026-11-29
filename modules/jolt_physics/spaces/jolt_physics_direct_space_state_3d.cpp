@@ -576,6 +576,7 @@ int JoltPhysicsDirectSpaceState3D::intersect_shape(const ShapeParameters &p_para
 
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = (float)p_parameters.margin;
+	settings.mBackFaceMode = p_parameters.collide_backfaces ? JPH::EBackFaceMode::CollideWithBackFaces : JPH::EBackFaceMode::IgnoreBackFaces;
 
 	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
 	JoltQueryCollectorAnyMulti<JPH::CollideShapeCollector, 32> collector(p_result_max);
@@ -630,6 +631,7 @@ bool JoltPhysicsDirectSpaceState3D::cast_motion(const ShapeParameters &p_paramet
 
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = (float)p_parameters.margin;
+	settings.mBackFaceMode = p_parameters.collide_backfaces ? JPH::EBackFaceMode::CollideWithBackFaces : JPH::EBackFaceMode::IgnoreBackFaces;
 
 	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
 	_cast_motion_impl(*jolt_shape, transform_com, scale, p_parameters.motion, JoltProjectSettings::use_enhanced_internal_edge_removal_for_queries, true, settings, query_filter, query_filter, query_filter, JPH::ShapeFilter(), r_closest_safe, r_closest_unsafe);
@@ -667,6 +669,7 @@ bool JoltPhysicsDirectSpaceState3D::collide_shape(const ShapeParameters &p_param
 	JPH::CollideShapeSettings settings;
 	settings.mCollectFacesMode = JPH::ECollectFacesMode::CollectFaces;
 	settings.mMaxSeparationDistance = (float)p_parameters.margin;
+	settings.mBackFaceMode = p_parameters.collide_backfaces ? JPH::EBackFaceMode::CollideWithBackFaces : JPH::EBackFaceMode::IgnoreBackFaces;
 
 	const Vector3 &base_offset = transform_com.origin;
 
@@ -735,6 +738,7 @@ bool JoltPhysicsDirectSpaceState3D::rest_info(const ShapeParameters &p_parameter
 
 	JPH::CollideShapeSettings settings;
 	settings.mMaxSeparationDistance = (float)p_parameters.margin;
+	settings.mBackFaceMode = p_parameters.collide_backfaces ? JPH::EBackFaceMode::CollideWithBackFaces : JPH::EBackFaceMode::IgnoreBackFaces;
 
 	const Vector3 &base_offset = transform_com.origin;
 
@@ -760,8 +764,15 @@ bool JoltPhysicsDirectSpaceState3D::rest_info(const ShapeParameters &p_parameter
 
 	const Vector3 hit_point = base_offset + to_godot(hit.mContactPointOn2);
 
+	// Check for backface hits
+	Vector3 normal = to_godot(-hit.mPenetrationAxis.Normalized());
+	const Vector3 surface_normal = to_godot(object->get_jolt_body()->GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, to_jolt_r(hit_point)));
+	if (surface_normal.dot(hit_point - transform_com.origin) > 0) {
+		normal = -normal;
+	}
+
 	r_info->point = hit_point;
-	r_info->normal = to_godot(-hit.mPenetrationAxis.Normalized());
+	r_info->normal = normal;
 	r_info->rid = object->get_rid();
 	r_info->collider_id = object->get_instance_id();
 	r_info->linear_velocity = object->get_velocity_at_position(hit_point);

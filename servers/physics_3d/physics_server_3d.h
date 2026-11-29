@@ -193,6 +193,7 @@ public:
 
 		bool collide_with_bodies = true;
 		bool collide_with_areas = false;
+		bool collide_backfaces = false;
 	};
 
 	struct ShapeRestInfo {
@@ -989,6 +990,9 @@ public:
 
 	void set_collide_with_areas(bool p_enable) { parameters.collide_with_areas = p_enable; }
 	bool is_collide_with_areas_enabled() const { return parameters.collide_with_areas; }
+
+	void set_collide_backfaces(bool p_enabled) { parameters.collide_backfaces = p_enabled; }
+	bool is_collide_backfaces_enabled() const { return parameters.collide_backfaces; }
 
 	void set_exclude(const TypedArray<RID> &p_exclude);
 	TypedArray<RID> get_exclude() const;

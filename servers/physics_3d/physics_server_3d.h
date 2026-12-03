@@ -130,7 +130,7 @@ private:
 	Dictionary _intersect_ray(RequiredParam<PhysicsRayQueryParameters3D> rp_ray_query);
 	TypedArray<Dictionary> _intersect_point(RequiredParam<PhysicsPointQueryParameters3D> rp_point_query, int p_max_results = 32);
 	TypedArray<Dictionary> _intersect_shape(RequiredParam<PhysicsShapeQueryParameters3D> rp_shape_query, int p_max_results = 32);
-	Vector<real_t> _cast_motion(RequiredParam<PhysicsShapeQueryParameters3D> rp_shape_query);
+	Dictionary _cast_motion(RequiredParam<PhysicsShapeQueryParameters3D> rp_shape_query);
 	TypedArray<Vector3> _collide_shape(RequiredParam<PhysicsShapeQueryParameters3D> rp_shape_query, int p_max_results = 32);
 	Dictionary _get_rest_info(RequiredParam<PhysicsShapeQueryParameters3D> rp_shape_query);
 
@@ -194,6 +194,7 @@ public:
 		bool collide_with_bodies = true;
 		bool collide_with_areas = false;
 		bool collide_backfaces = false;
+		bool ignore_overlaps = true;
 	};
 
 	struct ShapeRestInfo {
@@ -202,11 +203,12 @@ public:
 		RID rid;
 		ObjectID collider_id;
 		int shape = 0;
+		bool is_backface_hit = false;
 		Vector3 linear_velocity; // Velocity at contact point.
 	};
 
 	virtual int intersect_shape(const ShapeParameters &p_parameters, ShapeResult *r_results, int p_result_max) = 0;
-	virtual bool cast_motion(const ShapeParameters &p_parameters, real_t &p_closest_safe, real_t &p_closest_unsafe, ShapeRestInfo *r_info = nullptr) = 0;
+	virtual bool cast_motion(const ShapeParameters &p_parameters, real_t &r_fraction, ShapeRestInfo *r_info) = 0;
 	virtual bool collide_shape(const ShapeParameters &p_parameters, Vector3 *r_results, int p_result_max, int &r_result_count) = 0;
 	virtual bool rest_info(const ShapeParameters &p_parameters, ShapeRestInfo *r_info) = 0;
 
@@ -993,6 +995,9 @@ public:
 
 	void set_collide_backfaces(bool p_enabled) { parameters.collide_backfaces = p_enabled; }
 	bool is_collide_backfaces_enabled() const { return parameters.collide_backfaces; }
+
+	void set_ignore_overlaps(bool p_enabled) { parameters.ignore_overlaps = p_enabled; }
+	bool is_ignore_overlaps_enabled() const { return parameters.ignore_overlaps; }
 
 	void set_exclude(const TypedArray<RID> &p_exclude);
 	TypedArray<RID> get_exclude() const;

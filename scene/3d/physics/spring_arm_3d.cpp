@@ -134,9 +134,7 @@ real_t SpringArm3D::get_hit_length() {
 }
 
 void SpringArm3D::process_spring() {
-	// From
 	real_t motion_delta(1);
-	real_t motion_delta_unsafe(1);
 
 	Vector3 motion;
 	const Vector3 cast_direction(get_global_transform().basis.xform(Vector3(0, 0, 1)));
@@ -164,7 +162,7 @@ void SpringArm3D::process_spring() {
 			shape_params.exclude = excluded_objects;
 			shape_params.collision_mask = mask;
 
-			get_world_3d()->get_direct_space_state()->cast_motion(shape_params, motion_delta, motion_delta_unsafe);
+			get_world_3d()->get_direct_space_state()->cast_motion(shape_params, motion_delta, nullptr);
 		} else {
 			PhysicsDirectSpaceState3D::RayParameters ray_params;
 			ray_params.from = get_global_transform().origin;
@@ -188,7 +186,7 @@ void SpringArm3D::process_spring() {
 		shape_params.exclude = excluded_objects;
 		shape_params.collision_mask = mask;
 
-		get_world_3d()->get_direct_space_state()->cast_motion(shape_params, motion_delta, motion_delta_unsafe);
+		get_world_3d()->get_direct_space_state()->cast_motion(shape_params, motion_delta, nullptr);
 	}
 
 	current_spring_length = spring_length * motion_delta;

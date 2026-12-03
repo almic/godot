@@ -414,27 +414,22 @@ void ShapeCast3D::_update_shapecast_state() {
 	collision_unsafe_fraction = 0.0;
 
 	if (target_position != Vector3()) {
-		dss->cast_motion(params, collision_safe_fraction, collision_unsafe_fraction);
-		if (collision_unsafe_fraction < 1.0) {
-			// Move shape transform to the point of impact,
-			// so we can collect contact info at that point.
-			gt.set_origin(gt.get_origin() + params.motion * (collision_unsafe_fraction + CMP_EPSILON));
-			params.transform = gt;
-		}
-	}
-	// Regardless of whether the shape is stuck or it's moved along
-	// the motion vector, we'll only consider static collisions from now on.
-	params.motion = Vector3();
-
-	bool intersected = true;
-	while (intersected && result.size() < max_results) {
 		PhysicsDirectSpaceState3D::ShapeRestInfo info;
-		intersected = dss->rest_info(params, &info);
-		if (intersected) {
-			result.push_back(info);
-			params.exclude.insert(info.rid);
+		dss->cast_motion(params, collision_safe_fraction, &info);
+		collision_unsafe_fraction = collision_safe_fraction;
+		result.push_back(info);
+	} else {
+		bool intersected = true;
+		while (intersected && result.size() < max_results) {
+			PhysicsDirectSpaceState3D::ShapeRestInfo info;
+			intersected = dss->rest_info(params, &info);
+			if (intersected) {
+				result.push_back(info);
+				params.exclude.insert(info.rid);
+			}
 		}
 	}
+
 	collided = !result.is_empty();
 }
 

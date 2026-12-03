@@ -37,7 +37,6 @@
 #include "../objects/jolt_area_3d.h"
 #include "../objects/jolt_body_3d.h"
 #include "../objects/jolt_object_3d.h"
-#include "../shapes/jolt_custom_motion_shape.h"
 #include "../shapes/jolt_shape_3d.h"
 #include "jolt_motion_filter_3d.h"
 #include "jolt_query_collectors.h"
@@ -55,10 +54,141 @@
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>
 #include <Jolt/Physics/PhysicsSystem.h>
 
-bool JoltPhysicsDirectSpaceState3D::_cast_motion_impl(const JPH::Shape &p_jolt_shape, const Transform3D &p_transform_com, const Vector3 &p_scale, const Vector3 &p_motion, bool p_use_edge_removal, bool p_ignore_overlaps, const JPH::CollideShapeSettings &p_settings, const JPH::BroadPhaseLayerFilter &p_broad_phase_layer_filter, const JPH::ObjectLayerFilter &p_object_layer_filter, const JPH::BodyFilter &p_body_filter, const JPH::ShapeFilter &p_shape_filter, real_t &r_closest_safe, real_t &r_closest_unsafe) const {
-	r_closest_safe = 1.0f;
-	r_closest_unsafe = 1.0f;
+class CastMotionCollector : public JPH::CastShapeCollector {
+public:
+	CastMotionCollector(const JPH::ShapeCastSettings &inSettings) :
+			mSettings(inSettings) {}
 
+	virtual void AddHit(const JPH::ShapeCastResult &inResult) override {
+		mHasHit = true;
+
+		const float fraction = inResult.GetEarlyOutFraction();
+		if (fraction < 0.0f) {
+			if (!has_interior_hit) {
+				has_interior_hit = true;
+				deepest = -1.0f;
+				mFraction = 1.0f; // Set to positive so the next check saves this point
+				UpdateEarlyOutFraction(0.0f);
+			}
+
+			if (fraction < mFraction) {
+				mFraction = fraction;
+
+				mContactBodyID = inResult.mBodyID2;
+				mContactSubShapeID = inResult.mSubShapeID2;
+				mContactPoint = inResult.mContactPointOn2;
+				mIsBackFaceHit = inResult.mIsBackFaceHit;
+				mFace = inResult.mShape2Face;
+			}
+
+			// Recompute normal if faces are available
+			if (mSettings.mCollectFacesMode == JPH::ECollectFacesMode::CollectFaces) {
+				JPH::Vec3 contact_normal = inResult.mPenetrationAxis;
+				bool back_face = inResult.mIsBackFaceHit;
+				JPH::Vec3 _face_normal;
+
+				recalculate_normal(inResult.mShape2Face, inResult.mContactPointOn2, contact_normal, back_face, _face_normal);
+				mContactNormal = contact_normal;
+			} else {
+				mContactNormal = -inResult.mPenetrationAxis.Normalized();
+			}
+
+			const float contact_depth = inResult.mPenetrationDepth;
+			size_t insert_pos = 0;
+			if (contact_depth > deepest) {
+				deepest = contact_depth;
+			} else if (interior_hit_depth.size() > 0 && interior_hit_depth.back() >= contact_depth) {
+				insert_pos = interior_hit_depth.size();
+			} else {
+				for (; insert_pos < interior_hit_depth.size(); ++insert_pos) {
+					if (interior_hit_depth[insert_pos] < contact_depth) {
+						break;
+					}
+				}
+			}
+
+			interior_normals.insert(interior_normals.cbegin() + insert_pos, mContactNormal);
+			interior_hit_depth.insert(interior_hit_depth.cbegin() + insert_pos, contact_depth);
+
+		} else {
+			UpdateEarlyOutFraction(fraction);
+
+			mContactBodyID = inResult.mBodyID2;
+			mContactSubShapeID = inResult.mSubShapeID2;
+			mContactPoint = inResult.mContactPointOn2;
+			mContactNormal = inResult.mPenetrationAxis;
+			mFraction = MAX(0.0f, fraction);
+			mIsBackFaceHit = inResult.mIsBackFaceHit;
+			mFace = inResult.mShape2Face;
+		}
+	}
+
+	// Computes average contact points and normals for intersecting shapes
+	void Finalize() {
+		if (mSettings.mCollectFacesMode == JPH::ECollectFacesMode::CollectFaces) {
+			JPH::Vec3 contact_normal = mContactNormal;
+			recalculate_normal(mFace, mContactPoint, contact_normal, mIsBackFaceHit, mFaceNormal);
+
+			if (!has_interior_hit) {
+				mContactNormal = contact_normal;
+			}
+		}
+
+		if (!has_interior_hit) {
+			return;
+		}
+
+		const JPH::Vec3 last_normal = mContactNormal;
+		mContactNormal = JPH::Vec3::sZero();
+		for (size_t idx = 0; idx < interior_normals.size(); ++idx) {
+			mContactNormal += interior_normals[idx] * (interior_hit_depth[idx] / deepest);
+		}
+
+		mContactNormal = mContactNormal.NormalizedOr(last_normal);
+	}
+
+	/// Recalculates contact normal given a face and relative hit point.
+	static void recalculate_normal(const ResultType::Face &inFace, const JPH::Vec3 &inR, JPH::Vec3 &inOutNormal, bool &inOutBackface, JPH::Vec3 &outFaceNormal) {
+		outFaceNormal = (inFace[1] - inFace[0]).Cross(inFace[2] - inFace[0]).NormalizedOr(JPH::Vec3::sZero());
+
+		// Recompute back face hit using hit direction instead of cast direction
+		const bool is_back_face = outFaceNormal.Dot(inR) > 0.0f;
+
+		// If the contact point is at the shape center, use the face normal
+		if (inR.IsNearZero()) {
+			inOutNormal = outFaceNormal;
+		} else {
+			inOutNormal = -inOutNormal.Normalized();
+
+			// Make contact normal point in the same direction as triangle normal
+			if (inOutNormal.Dot(outFaceNormal) < 0.0f) {
+				inOutNormal = -inOutNormal;
+			}
+		}
+
+		inOutBackface = is_back_face;
+	}
+
+	const JPH::ShapeCastSettings &mSettings;
+
+	bool mHasHit = false;
+	bool mIsBackFaceHit;
+	float mFraction;
+	JPH::BodyID mContactBodyID;
+	JPH::SubShapeID mContactSubShapeID;
+	JPH::Vec3 mContactPoint;
+	JPH::Vec3 mContactNormal;
+	ResultType::Face mFace;
+	JPH::Vec3 mFaceNormal;
+
+private:
+	bool has_interior_hit = false;
+	float deepest;
+	JPH::Array<JPH::Vec3> interior_normals;
+	JPH::Array<float> interior_hit_depth;
+};
+
+bool JoltPhysicsDirectSpaceState3D::_cast_motion_impl(const JPH::Shape &p_jolt_shape, const Transform3D &p_transform_com, const Vector3 &p_scale, const Vector3 &p_motion, bool p_use_edge_removal, bool p_ignore_overlaps, const JPH::ShapeCastSettings &p_settings, const JPH::BroadPhaseLayerFilter &p_broad_phase_layer_filter, const JPH::ObjectLayerFilter &p_object_layer_filter, const JPH::BodyFilter &p_body_filter, const JPH::ShapeFilter &p_shape_filter, real_t &r_fraction, ShapeRestInfo *r_info) const {
 	ERR_FAIL_COND_V_MSG(p_jolt_shape.GetType() != JPH::EShapeType::Convex, false, "Shape-casting with non-convex shapes is not supported.");
 
 	const float motion_length = (float)p_motion.length();
@@ -70,105 +200,48 @@ bool JoltPhysicsDirectSpaceState3D::_cast_motion_impl(const JPH::Shape &p_jolt_s
 	const JPH::RMat44 transform_com = to_jolt_r(p_transform_com);
 	const JPH::Vec3 scale = to_jolt(p_scale);
 	const JPH::Vec3 motion = to_jolt(p_motion);
-	const JPH::Vec3 motion_local = transform_com.Multiply3x3Transposed(motion);
 
-	JPH::AABox aabb = p_jolt_shape.GetWorldSpaceBounds(transform_com, scale);
-	JPH::AABox aabb_translated = aabb;
-	aabb_translated.Translate(motion);
-	aabb.Encapsulate(aabb_translated);
+	const JPH::RShapeCast shape_cast(&p_jolt_shape, scale, transform_com, motion);
+	CastMotionCollector collector(p_settings);
 
-	JoltQueryCollectorAnyMulti<JPH::CollideShapeBodyCollector, 1024> aabb_collector;
-	space->get_broad_phase_query().CollideAABox(aabb, aabb_collector, p_broad_phase_layer_filter, p_object_layer_filter);
+	const JPH::RVec3 base_offset = shape_cast.mCenterOfMassStart.GetTranslation();
+	space->get_narrow_phase_query().CastShape(shape_cast, p_settings, base_offset, collector, p_broad_phase_layer_filter, p_object_layer_filter, p_body_filter, p_shape_filter);
 
-	if (!aabb_collector.had_hit()) {
+	if (!collector.mHasHit) {
 		return false;
 	}
 
-	const JPH::RVec3 base_offset = transform_com.GetTranslation();
+	collector.Finalize();
 
-	JoltCustomMotionShape motion_shape(static_cast<const JPH::ConvexShape &>(p_jolt_shape));
+	if (r_info != nullptr) {
+		const JoltShapedObject3D *collider = space->try_get_shaped(collector.mContactBodyID);
+		ERR_FAIL_NULL_V(collider, false);
 
-	auto collides = [&](const JPH::Body &p_other_body, float p_fraction) {
-		motion_shape.set_motion(motion_local * p_fraction);
+		const int collider_shape = collider->find_shape_index(collector.mContactSubShapeID);
+		ERR_FAIL_COND_V(collider_shape == -1, false);
 
-		const JPH::TransformedShape other_shape = p_other_body.GetTransformedShape();
+		const Vector3 position = to_godot(base_offset + collector.mContactPoint);
+		r_info->point = position;
+		r_info->normal = to_godot(collector.mContactNormal);
+		r_info->rid = collider->get_rid();
+		r_info->collider_id = collider->get_instance_id();
+		r_info->shape = collider_shape;
+		r_info->linear_velocity = collider->get_velocity_at_position(position);
+		r_info->is_backface_hit = collector.mIsBackFaceHit;
 
-		JoltQueryCollectorAny<JPH::CollideShapeCollector> collector;
-
-		if (p_use_edge_removal) {
-			JPH::CollideShapeSettings eier_settings = p_settings;
-			eier_settings.mActiveEdgeMode = JPH::EActiveEdgeMode::CollideWithAll;
-			eier_settings.mCollectFacesMode = JPH::ECollectFacesMode::CollectFaces;
-
-			JPH::InternalEdgeRemovingCollector eier_collector(collector, JPH::cDefaultInternalEdgeRemovalVertexToleranceSq);
-			other_shape.CollideShape(&motion_shape, scale, transform_com, eier_settings, base_offset, eier_collector, p_shape_filter);
-			eier_collector.Flush();
-		} else {
-			other_shape.CollideShape(&motion_shape, scale, transform_com, p_settings, base_offset, collector, p_shape_filter);
-		}
-
-		return collector.had_hit();
-	};
-
-	// Figure out the number of steps we need in our binary search in order to achieve millimeter precision, within reason.
-	const int step_count = CLAMP(int(std::log(1000.0f * motion_length) / (float)Math::LN2), 4, 16);
-
-	bool collided = false;
-
-	for (int i = 0; i < aabb_collector.get_hit_count(); ++i) {
-		const JPH::BodyID other_jolt_id = aabb_collector.get_hit(i);
-		if (!p_body_filter.ShouldCollide(other_jolt_id)) {
-			continue;
-		}
-
-		const JPH::Body *other_jolt_body = space->try_get_jolt_body(other_jolt_id);
-		if (!p_body_filter.ShouldCollideLocked(*other_jolt_body)) {
-			continue;
-		}
-
-		if (!collides(*other_jolt_body, 1.0f)) {
-			continue;
-		}
-
-		if (p_ignore_overlaps && collides(*other_jolt_body, 0.0f)) {
-			continue;
-		}
-
-		float lo = 0.0f;
-		float hi = 1.0f;
-		float coeff = 0.5f;
-
-		for (int j = 0; j < step_count; ++j) {
-			const float fraction = lo + (hi - lo) * coeff;
-
-			if (collides(*other_jolt_body, fraction)) {
-				collided = true;
-
-				hi = fraction;
-
-				if (j == 0 || lo > 0.0f) {
-					coeff = 0.5f;
-				} else {
-					coeff = 0.25f;
-				}
-			} else {
-				lo = fraction;
-
-				if (j == 0 || hi < 1.0f) {
-					coeff = 0.5f;
-				} else {
-					coeff = 0.75f;
-				}
+		if (p_settings.mCollectFacesMode == JPH::ECollectFacesMode::CollectFaces) {
+			r_info->face.resize(collector.mFace.size());
+			for (uint i = 0; i < collector.mFace.size(); ++i) {
+				r_info->face.write[i] = to_godot(base_offset + collector.mFace[i]);
 			}
-		}
 
-		if (lo < r_closest_safe) {
-			r_closest_safe = lo;
-			r_closest_unsafe = hi;
+			r_info->face_normal = to_godot(collector.mFaceNormal);
 		}
 	}
 
-	return collided;
+	r_fraction = collector.mFraction;
+
+	return true;
 }
 
 bool JoltPhysicsDirectSpaceState3D::_body_motion_recover(const JoltBody3D &p_body, const Transform3D &p_transform, float p_margin, const HashSet<RID> &p_excluded_bodies, const HashSet<ObjectID> &p_excluded_objects, Vector3 &r_recovery) const {
@@ -257,7 +330,7 @@ bool JoltPhysicsDirectSpaceState3D::_body_motion_recover(const JoltBody3D &p_bod
 bool JoltPhysicsDirectSpaceState3D::_body_motion_cast(const JoltBody3D &p_body, const Transform3D &p_transform, const Vector3 &p_scale, const Vector3 &p_motion, bool p_collide_separation_ray, const HashSet<RID> &p_excluded_bodies, const HashSet<ObjectID> &p_excluded_objects, real_t &r_safe_fraction, real_t &r_unsafe_fraction) const {
 	const Transform3D body_transform = p_transform.scaled_local(p_scale);
 
-	const JPH::CollideShapeSettings settings;
+	const JPH::ShapeCastSettings settings;
 	const JoltMotionFilter3D motion_filter(p_body, p_excluded_bodies, p_excluded_objects, p_collide_separation_ray);
 
 	bool collided = false;
@@ -287,13 +360,12 @@ bool JoltPhysicsDirectSpaceState3D::_body_motion_cast(const JoltBody3D &p_body, 
 		JoltMath::decompose(transform_com, scale);
 		JOLT_ENSURE_SCALE_VALID(jolt_shape, scale, "body_test_motion was passed an invalid transform along with body '%s'. This results in invalid scaling for shape at index %d.");
 
-		real_t shape_safe_fraction = 1.0;
-		real_t shape_unsafe_fraction = 1.0;
+		real_t shape_fraction = 1.0;
 
-		collided |= _cast_motion_impl(*jolt_shape, transform_com, scale, p_motion, JoltProjectSettings::use_enhanced_internal_edge_removal_for_motion_queries, false, settings, motion_filter, motion_filter, motion_filter, motion_filter, shape_safe_fraction, shape_unsafe_fraction);
+		collided |= _cast_motion_impl(*jolt_shape, transform_com, scale, p_motion, JoltProjectSettings::use_enhanced_internal_edge_removal_for_motion_queries, false, settings, motion_filter, motion_filter, motion_filter, motion_filter, shape_fraction, nullptr);
 
-		r_safe_fraction = MIN(r_safe_fraction, shape_safe_fraction);
-		r_unsafe_fraction = MIN(r_unsafe_fraction, shape_unsafe_fraction);
+		r_safe_fraction = MIN(r_safe_fraction, shape_fraction);
+		r_unsafe_fraction = r_safe_fraction;
 	}
 
 	return collided;
@@ -607,9 +679,8 @@ int JoltPhysicsDirectSpaceState3D::intersect_shape(const ShapeParameters &p_para
 	return hit_count;
 }
 
-bool JoltPhysicsDirectSpaceState3D::cast_motion(const ShapeParameters &p_parameters, real_t &r_closest_safe, real_t &r_closest_unsafe, ShapeRestInfo *r_info) {
+bool JoltPhysicsDirectSpaceState3D::cast_motion(const ShapeParameters &p_parameters, real_t &r_fraction, ShapeRestInfo *r_info) {
 	ERR_FAIL_COND_V_MSG(space->is_stepping(), false, "cast_motion must not be called while the physics space is being stepped.");
-	ERR_FAIL_COND_V_MSG(r_info != nullptr, false, "Providing rest info as part of cast_motion is not supported when using Jolt Physics.");
 
 	space->flush_pending_objects();
 
@@ -629,14 +700,16 @@ bool JoltPhysicsDirectSpaceState3D::cast_motion(const ShapeParameters &p_paramet
 	const Vector3 com_scaled = to_godot(jolt_shape->GetCenterOfMass());
 	Transform3D transform_com = transform.translated_local(com_scaled);
 
-	JPH::CollideShapeSettings settings;
-	settings.mMaxSeparationDistance = (float)p_parameters.margin;
-	settings.mBackFaceMode = p_parameters.collide_backfaces ? JPH::EBackFaceMode::CollideWithBackFaces : JPH::EBackFaceMode::IgnoreBackFaces;
+	const JPH::EBackFaceMode back_face_mode = p_parameters.collide_backfaces ? JPH::EBackFaceMode::CollideWithBackFaces : JPH::EBackFaceMode::IgnoreBackFaces;
+
+	JPH::ShapeCastSettings settings;
+	settings.mExtraConvexRadius = (float)p_parameters.margin;
+	settings.mBackFaceModeConvex = back_face_mode;
+	settings.mBackFaceModeTriangles = back_face_mode;
+	settings.mCollectFacesMode = p_parameters.collect_face ? JPH::ECollectFacesMode::CollectFaces : JPH::ECollectFacesMode::NoFaces;
 
 	const JoltQueryFilter3D query_filter(*this, p_parameters.collision_mask, p_parameters.collide_with_bodies, p_parameters.collide_with_areas, p_parameters.exclude);
-	_cast_motion_impl(*jolt_shape, transform_com, scale, p_parameters.motion, JoltProjectSettings::use_enhanced_internal_edge_removal_for_queries, true, settings, query_filter, query_filter, query_filter, JPH::ShapeFilter(), r_closest_safe, r_closest_unsafe);
-
-	return true;
+	return _cast_motion_impl(*jolt_shape, transform_com, scale, p_parameters.motion, JoltProjectSettings::use_enhanced_internal_edge_removal_for_queries, p_parameters.ignore_overlaps, settings, query_filter, query_filter, query_filter, JPH::ShapeFilter(), r_fraction, r_info);
 }
 
 bool JoltPhysicsDirectSpaceState3D::collide_shape(const ShapeParameters &p_parameters, Vector3 *r_results, int p_result_max, int &r_result_count) {

@@ -36,7 +36,7 @@ CastSphereVsTriangles::CastSphereVsTriangles(const ShapeCast &inShapeCast, const
 	mScaleSign = ScaleHelpers::IsInsideOut(inScale)? -1.0f : 1.0f;
 }
 
-void CastSphereVsTriangles::AddHit(bool inBackFacing, const SubShapeID &inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
+void CastSphereVsTriangles::AddHit(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, bool inBackFacing, const SubShapeID &inSubShapeID2, float inFraction, Vec3Arg inContactPointA, Vec3Arg inContactPointB, Vec3Arg inContactNormal)
 {
 	// Convert to world space
 	Vec3 contact_point_a = mCenterOfMassTransform2 * (mStart + inContactPointA);
@@ -46,7 +46,21 @@ void CastSphereVsTriangles::AddHit(bool inBackFacing, const SubShapeID &inSubSha
 	// Its a hit, store the sub shape id's
 	ShapeCastResult result(inFraction, contact_point_a, contact_point_b, contact_normal_world, inBackFacing, mSubShapeIDCreator1.GetID(), inSubShapeID2, TransformedShape::sGetBodyID(mCollector.GetContext()));
 
-	// Note: We don't gather faces here because that's only useful if both shapes have a face. Since the sphere always has only 1 contact point, the manifold is always a point.
+	// Gather faces
+	if (mShapeCastSettings.mCollectFacesMode == ECollectFacesMode::CollectFaces)
+	{
+		// The sphere doesn't have a supporting face
+
+		// Get face of triangle 2
+		result.mShape2Face.resize(3);
+		result.mShape2Face[0] = mCenterOfMassTransform2 * (mStart + inV0);
+		result.mShape2Face[1] = mCenterOfMassTransform2 * (mStart + inV1);
+		result.mShape2Face[2] = mCenterOfMassTransform2 * (mStart + inV2);
+
+		// When inside out, we need to swap the triangle winding
+		if (mScaleSign < 0.0f)
+			std::swap(result.mShape2Face[1], result.mShape2Face[2]);
+	}
 
 	JPH_IF_TRACK_NARROWPHASE_STATS(TrackNarrowPhaseCollector track;)
 	mCollector.AddHit(result);
@@ -66,7 +80,7 @@ void CastSphereVsTriangles::AddHitWithActiveEdgeDetection(Vec3Arg inV0, Vec3Arg 
 		contact_normal = ActiveEdges::FixNormal(inV0, inV1, inV2, inBackFacing? inTriangleNormal : -inTriangleNormal, inActiveEdges, inContactPointB, inContactNormal, active_edge_movement_direction);
 	}
 
-	AddHit(inBackFacing, inSubShapeID2, inFraction, inContactPointA, inContactPointB, contact_normal);
+	AddHit(inV0, inV1, inV2, inBackFacing, inSubShapeID2, inFraction, inContactPointA, inContactPointB, contact_normal);
 }
 
 // This is a simplified version of the ray cylinder test from: Real Time Collision Detection - Christer Ericson
@@ -185,7 +199,7 @@ void CastSphereVsTriangles::Cast(Vec3Arg inV0, Vec3Arg inV1, Vec3Arg inV2, uint8
 					&& u >= 0.0f && v >= 0.0f && w >= 0.0f)
 				{
 					// Interior point, we found the collision point. We don't need to check active edges.
-					AddHit(back_facing, inSubShapeID2, plane_intersection, p, p, back_facing? triangle_normal : -triangle_normal);
+					AddHit(v0, v1, v2, back_facing, inSubShapeID2, plane_intersection, p, p, back_facing? triangle_normal : -triangle_normal);
 					return;
 				}
 			}

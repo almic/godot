@@ -344,6 +344,9 @@ void PhysicsShapeQueryParameters3D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_exclude", "exclude"), &PhysicsShapeQueryParameters3D::set_exclude);
 	ClassDB::bind_method(D_METHOD("get_exclude"), &PhysicsShapeQueryParameters3D::get_exclude);
 
+	ClassDB::bind_method(D_METHOD("set_collect_face", "enabled"), &PhysicsShapeQueryParameters3D::set_collect_face);
+	ClassDB::bind_method(D_METHOD("is_collect_face_enabled"), &PhysicsShapeQueryParameters3D::is_collect_face_enabled);
+
 	ClassDB::bind_method(D_METHOD("set_collide_with_bodies", "enable"), &PhysicsShapeQueryParameters3D::set_collide_with_bodies);
 	ClassDB::bind_method(D_METHOD("is_collide_with_bodies_enabled"), &PhysicsShapeQueryParameters3D::is_collide_with_bodies_enabled);
 
@@ -353,6 +356,9 @@ void PhysicsShapeQueryParameters3D::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_collide_backfaces", "enable"), &PhysicsShapeQueryParameters3D::set_collide_backfaces);
 	ClassDB::bind_method(D_METHOD("is_collide_backfaces_enabled"), &PhysicsShapeQueryParameters3D::is_collide_backfaces_enabled);
 
+	ClassDB::bind_method(D_METHOD("set_ignore_overlaps", "enabled"), &PhysicsShapeQueryParameters3D::set_ignore_overlaps);
+	ClassDB::bind_method(D_METHOD("is_ignore_overlaps_enabled"), &PhysicsShapeQueryParameters3D::is_ignore_overlaps_enabled);
+
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "collision_mask", PROPERTY_HINT_LAYERS_3D_PHYSICS), "set_collision_mask", "get_collision_mask");
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "exclude", PROPERTY_HINT_ARRAY_TYPE, "RID"), "set_exclude", "get_exclude");
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "margin", PROPERTY_HINT_RANGE, "0,100,0.01"), "set_margin", "get_margin");
@@ -360,9 +366,11 @@ void PhysicsShapeQueryParameters3D::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "shape", PROPERTY_HINT_RESOURCE_TYPE, "Shape3D"), "set_shape", "get_shape");
 	ADD_PROPERTY(PropertyInfo(Variant::RID, "shape_rid"), "set_shape_rid", "get_shape_rid");
 	ADD_PROPERTY(PropertyInfo(Variant::TRANSFORM3D, "transform"), "set_transform", "get_transform");
+	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collect_face"), "set_collect_face", "is_collect_face_enabled");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collide_with_bodies"), "set_collide_with_bodies", "is_collide_with_bodies_enabled");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collide_with_areas"), "set_collide_with_areas", "is_collide_with_areas_enabled");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "collide_backfaces"), "set_collide_backfaces", "is_collide_backfaces_enabled");
+	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "ignore_overlaps"), "set_ignore_overlaps", "is_ignore_overlaps_enabled");
 }
 
 /////////////////////////////////////
@@ -434,19 +442,37 @@ TypedArray<Dictionary> PhysicsDirectSpaceState3D::_intersect_shape(RequiredParam
 	return ret;
 }
 
-Vector<real_t> PhysicsDirectSpaceState3D::_cast_motion(RequiredParam<PhysicsShapeQueryParameters3D> rp_shape_query) {
-	EXTRACT_PARAM_OR_FAIL_V(p_shape_query, rp_shape_query, Vector<real_t>());
+Dictionary PhysicsDirectSpaceState3D::_cast_motion(RequiredParam<PhysicsShapeQueryParameters3D> rp_shape_query) {
+	EXTRACT_PARAM_OR_FAIL_V(p_shape_query, rp_shape_query, Dictionary());
 
-	real_t closest_safe = 1.0f, closest_unsafe = 1.0f;
-	bool res = cast_motion(p_shape_query->get_parameters(), closest_safe, closest_unsafe);
+	real_t fraction;
+	ShapeRestInfo info;
+
+	const ShapeParameters params = p_shape_query->get_parameters();
+	bool res = cast_motion(params, fraction, &info);
+	Dictionary r;
 	if (!res) {
-		return Vector<real_t>();
+		return r;
 	}
-	Vector<real_t> ret;
-	ret.resize(2);
-	ret.write[0] = closest_safe;
-	ret.write[1] = closest_unsafe;
-	return ret;
+
+	r["fraction"] = fraction;
+	r["point"] = info.point;
+	r["normal"] = info.normal;
+	r["rid"] = info.rid;
+	r["collider_id"] = info.collider_id;
+	r["shape"] = info.shape;
+	r["linear_velocity"] = info.linear_velocity;
+
+	if (params.collide_backfaces) {
+		r["is_back_face"] = info.is_backface_hit;
+	}
+
+	if (params.collect_face) {
+		r["face"] = info.face;
+		r["face_normal"] = info.face_normal;
+	}
+
+	return r;
 }
 
 TypedArray<Vector3> PhysicsDirectSpaceState3D::_collide_shape(RequiredParam<PhysicsShapeQueryParameters3D> rp_shape_query, int p_max_results) {

@@ -1,11 +1,14 @@
 extra_suffix = "planet_game"
+
 production = "yes"
+
 # dev_build = "yes"
 # debug_symbols = "yes"
 # optimize = "none"
+
 precision = "double"
 accesskit = "no"
-num_jobs = 18
+num_jobs = 20
 
 module_camera_enabled = "no"
 module_dds_enabled = "no"
@@ -22,4 +25,3 @@ module_upnp_enabled = "no"
 module_webrtc_enabled = "no"
 module_websocket_enabled = "no"
 module_webxr_enabled = "no"
-

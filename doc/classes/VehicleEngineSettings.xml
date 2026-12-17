@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VehicleEngineSettings" inherits="Resource" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Engine settings.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="angular_damping" type="float" setter="set_angular_damping" getter="get_angular_damping" default="0.2">
+			Fraction per second of angular rotation loss of the engine. This can significantly impact top speed, as well as acceleration and natural deceleration.
+		</member>
+		<member name="inertia" type="float" setter="set_inertia" getter="get_inertia" default="0.5">
+			Inertia of the engine, affects acceleration and deceleration from brakes.
+		</member>
+		<member name="max_rpm" type="float" setter="set_max_rpm" getter="get_max_rpm" default="6000.0">
+			Maximum RPM of the engine.
+		</member>
+		<member name="max_torque" type="float" setter="set_max_torque" getter="get_max_torque" default="500.0">
+			Maximum torque of the engine.
+		</member>
+		<member name="min_rpm" type="float" setter="set_min_rpm" getter="get_min_rpm" default="1000.0">
+			Minimum RPM of the engine.
+		</member>
+		<member name="torque_curve" type="Curve" setter="set_torque_curve" getter="get_torque_curve">
+			How much torque the engine delivers across its RPM range. The X-axis is the RPM where 0.0 is the minimum RPM, and 1.0 is the maximum. The Y-axis is the torque output, where 0.0 is no torque, and 1.0 is max torque.
+		</member>
+	</members>
+</class>

@@ -663,6 +663,9 @@ public:
 	virtual void joint_set_solver_priority(RID p_joint, int p_priority) = 0;
 	virtual int joint_get_solver_priority(RID p_joint) const = 0;
 
+	virtual bool joint_is_enabled(RID p_joint) const = 0;
+	virtual void joint_set_enabled(RID p_joint, bool p_enabled) = 0;
+
 	virtual void joint_disable_collisions_between_bodies(RID p_joint, bool p_disable) = 0;
 	virtual bool joint_is_disabled_collisions_between_bodies(RID p_joint) const = 0;
 

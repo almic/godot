@@ -52,6 +52,15 @@
 				Calculates and returns all the vertex points of a convex shape defined by an array of [param planes].
 			</description>
 		</method>
+		<method name="compute_triangle_area">
+			<return type="float" />
+			<param index="0" name="point_a" type="Vector3" />
+			<param index="1" name="point_b" type="Vector3" />
+			<param index="2" name="point_c" type="Vector3" />
+			<description>
+				Calculates the area of an arbitrary triangle given its three vertices.
+			</description>
+		</method>
 		<method name="get_closest_point_to_segment">
 			<return type="Vector3" />
 			<param index="0" name="point" type="Vector3" />

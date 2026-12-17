@@ -74,9 +74,6 @@ void JoltPhysicsServer3D::load_on_separate_thread() {
 }
 
 void JoltPhysicsServer3D::_bind_methods() {
-	ClassDB::bind_method(D_METHOD("joint_get_enabled", "joint"), &JoltPhysicsServer3D::joint_get_enabled);
-	ClassDB::bind_method(D_METHOD("joint_set_enabled", "joint", "enabled"), &JoltPhysicsServer3D::joint_set_enabled);
-
 	ClassDB::bind_method(D_METHOD("joint_get_solver_velocity_iterations", "joint"), &JoltPhysicsServer3D::joint_get_solver_velocity_iterations);
 	ClassDB::bind_method(D_METHOD("joint_set_solver_velocity_iterations", "joint", "value"), &JoltPhysicsServer3D::joint_set_solver_velocity_iterations);
 
@@ -1734,6 +1731,20 @@ int JoltPhysicsServer3D::joint_get_solver_priority(RID p_joint) const {
 	return joint->get_solver_priority();
 }
 
+bool JoltPhysicsServer3D::joint_is_enabled(RID p_joint) const {
+	const JoltJoint3D *joint = joint_owner.get_or_null(p_joint);
+	ERR_FAIL_NULL_V(joint, false);
+
+	return joint->is_enabled();
+}
+
+void JoltPhysicsServer3D::joint_set_enabled(RID p_joint, bool p_enabled) {
+	JoltJoint3D *joint = joint_owner.get_or_null(p_joint);
+	ERR_FAIL_NULL(joint);
+
+	joint->set_enabled(p_enabled);
+}
+
 void JoltPhysicsServer3D::joint_disable_collisions_between_bodies(RID p_joint, bool p_disable) {
 	JoltJoint3D *joint = joint_owner.get_or_null(p_joint);
 	ERR_FAIL_NULL(joint);
@@ -1899,20 +1910,6 @@ void JoltPhysicsServer3D::space_dump_debug_snapshot(RID p_space, const String &p
 }
 
 #endif
-
-bool JoltPhysicsServer3D::joint_get_enabled(RID p_joint) const {
-	JoltJoint3D *joint = joint_owner.get_or_null(p_joint);
-	ERR_FAIL_NULL_V(joint, false);
-
-	return joint->is_enabled();
-}
-
-void JoltPhysicsServer3D::joint_set_enabled(RID p_joint, bool p_enabled) {
-	JoltJoint3D *joint = joint_owner.get_or_null(p_joint);
-	ERR_FAIL_NULL(joint);
-
-	joint->set_enabled(p_enabled);
-}
 
 int JoltPhysicsServer3D::joint_get_solver_velocity_iterations(RID p_joint) {
 	JoltJoint3D *joint = joint_owner.get_or_null(p_joint);

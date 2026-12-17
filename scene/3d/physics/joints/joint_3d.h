@@ -62,6 +62,9 @@ protected:
 public:
 	virtual PackedStringArray get_configuration_warnings() const override;
 
+	bool is_enabled() const;
+	void set_enabled(bool p_enabled);
+
 	void set_node_a(const NodePath &p_node_a);
 	NodePath get_node_a() const;
 

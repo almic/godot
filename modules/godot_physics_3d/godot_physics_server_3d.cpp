@@ -1451,6 +1451,14 @@ int GodotPhysicsServer3D::joint_get_solver_priority(RID p_joint) const {
 	return joint->get_priority();
 }
 
+bool GodotPhysicsServer3D::joint_is_enabled(RID p_joint) const {
+	ERR_FAIL_V_MSG(false, "GodotPhysicsServer3D does not support joint enable/ disable.");
+}
+
+void GodotPhysicsServer3D::joint_set_enabled(RID p_joint, bool p_enabled) {
+	ERR_FAIL_MSG("GodotPhysicsServer3D does not support joint enable/ disable.");
+}
+
 void GodotPhysicsServer3D::joint_disable_collisions_between_bodies(RID p_joint, bool p_disable) {
 	GodotJoint3D *joint = joint_owner.get_or_null(p_joint);
 	ERR_FAIL_NULL(joint);

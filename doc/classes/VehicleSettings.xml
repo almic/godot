@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VehicleSettings" inherits="Resource" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Vehicle settings.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="anti_roll_bars" type="AntiRollBarSettings[]" setter="set_anti_roll_bar_settings" getter="get_anti_roll_bar_settings" default="[]">
+			Anti roll bars connect two wheels and reduces the amount of roll during sharp turns.
+		</member>
+		<member name="controller" type="VehicleControllerSettings" setter="set_controller_settings" getter="get_controller_settings">
+			Vehicle controller settings.
+		</member>
+		<member name="forward" type="Vector3" setter="set_forward" getter="get_forward" default="Vector3(0, 0, 1)">
+			The forward direction of the vehicle.
+		</member>
+		<member name="max_pitch_roll" type="float" setter="set_max_pitch_roll" getter="get_max_pitch_roll" default="0.0">
+			Maximum tilt of the vehicle's UP axis, prevents it from rolling over. Set to PI to disable this.
+		</member>
+		<member name="pitch_roll_limited" type="bool" setter="set_pitch_roll_limited" getter="is_pitch_roll_limited" default="false">
+			If the tilt of the vehicle's UP axis is limited.
+		</member>
+		<member name="up" type="Vector3" setter="set_up" getter="get_up" default="Vector3(0, 1, 0)">
+			The UP axis of the vehicle.
+		</member>
+		<member name="wheels" type="WheelBaseSettings[]" setter="set_wheel_settings" getter="get_wheel_settings" default="[]">
+			Wheel settings, index used by various settings.
+		</member>
+	</members>
+</class>

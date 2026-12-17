@@ -114,6 +114,20 @@ void Joint3D::_update_joint(bool p_only_free) {
 	PhysicsServer3D::get_singleton()->joint_disable_collisions_between_bodies(joint, exclude_from_collision);
 }
 
+bool Joint3D::is_enabled() const {
+	if (joint.is_valid()) {
+		return PhysicsServer3D::get_singleton()->joint_is_enabled(joint);
+	}
+	return false;
+}
+
+void Joint3D::set_enabled(bool p_enabled) {
+	if (!joint.is_valid()) {
+		return;
+	}
+	PhysicsServer3D::get_singleton()->joint_set_enabled(joint, p_enabled);
+}
+
 void Joint3D::set_node_a(const NodePath &p_node_a) {
 	if (a == p_node_a) {
 		return;
@@ -205,6 +219,9 @@ PackedStringArray Joint3D::get_configuration_warnings() const {
 }
 
 void Joint3D::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("is_enabled"), &Joint3D::is_enabled);
+	ClassDB::bind_method(D_METHOD("set_enabled", "enabled"), &Joint3D::set_enabled);
+
 	ClassDB::bind_method(D_METHOD("set_node_a", "node"), &Joint3D::set_node_a);
 	ClassDB::bind_method(D_METHOD("get_node_a"), &Joint3D::get_node_a);
 

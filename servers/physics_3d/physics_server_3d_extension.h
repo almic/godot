@@ -558,6 +558,9 @@ public:
 	EXBIND2(joint_set_solver_priority, RID, int)
 	EXBIND1RC(int, joint_get_solver_priority, RID)
 
+	EXBIND1RC(bool, joint_is_enabled, RID)
+	EXBIND2(joint_set_enabled, RID, bool)
+
 	EXBIND2(joint_disable_collisions_between_bodies, RID, bool)
 	EXBIND1RC(bool, joint_is_disabled_collisions_between_bodies, RID)
 

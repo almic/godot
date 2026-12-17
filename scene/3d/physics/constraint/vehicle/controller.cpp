@@ -11,7 +11,7 @@
 void VehicleController::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_speed_kmh"), &VehicleController::get_speed_kmh);
 	ClassDB::bind_method(D_METHOD("get_speed_mph"), &VehicleController::get_speed_mph);
-	ClassDB::bind_method(D_METHOD("get_suspension_length"), &VehicleController::get_suspension_length);
+	ClassDB::bind_method(D_METHOD("get_suspension_length", "wheel_index"), &VehicleController::get_suspension_length);
 }
 
 void WheeledVehicleController::_bind_methods() {

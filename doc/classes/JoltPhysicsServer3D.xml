@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="JoltPhysicsServer3D" inherits="PhysicsServer3D" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="cone_twist_joint_get_jolt_flag" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="flag" type="int" enum="JoltPhysicsServer3D.ConeTwistJointFlagJolt" />
+			<description>
+			</description>
+		</method>
+		<method name="cone_twist_joint_get_jolt_param" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="param" type="int" enum="JoltPhysicsServer3D.ConeTwistJointParamJolt" />
+			<description>
+			</description>
+		</method>
+		<method name="cone_twist_joint_set_jolt_flag">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="flag" type="int" enum="JoltPhysicsServer3D.ConeTwistJointFlagJolt" />
+			<param index="2" name="enabled" type="bool" />
+			<description>
+			</description>
+		</method>
+		<method name="cone_twist_joint_set_jolt_param">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="param" type="int" enum="JoltPhysicsServer3D.ConeTwistJointParamJolt" />
+			<param index="2" name="value" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="generic_6dof_joint_get_jolt_flag" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="axis" type="int" enum="Vector3.Axis" />
+			<param index="2" name="flag" type="int" enum="JoltPhysicsServer3D.G6DOFJointAxisFlagJolt" />
+			<description>
+			</description>
+		</method>
+		<method name="generic_6dof_joint_get_jolt_param" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="axis" type="int" enum="Vector3.Axis" />
+			<param index="2" name="param" type="int" enum="JoltPhysicsServer3D.G6DOFJointAxisParamJolt" />
+			<description>
+			</description>
+		</method>
+		<method name="generic_6dof_joint_set_jolt_flag">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="axis" type="int" enum="Vector3.Axis" />
+			<param index="2" name="flag" type="int" enum="JoltPhysicsServer3D.G6DOFJointAxisFlagJolt" />
+			<param index="3" name="enabled" type="bool" />
+			<description>
+			</description>
+		</method>
+		<method name="generic_6dof_joint_set_jolt_param">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="axis" type="int" enum="Vector3.Axis" />
+			<param index="2" name="param" type="int" enum="JoltPhysicsServer3D.G6DOFJointAxisParamJolt" />
+			<param index="3" name="value" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="hinge_joint_get_jolt_flag" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="flag" type="int" enum="JoltPhysicsServer3D.HingeJointFlagJolt" />
+			<description>
+			</description>
+		</method>
+		<method name="hinge_joint_get_jolt_param" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="param" type="int" enum="JoltPhysicsServer3D.HingeJointParamJolt" />
+			<description>
+			</description>
+		</method>
+		<method name="hinge_joint_set_jolt_flag">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="flag" type="int" enum="JoltPhysicsServer3D.HingeJointFlagJolt" />
+			<param index="2" name="enabled" type="bool" />
+			<description>
+			</description>
+		</method>
+		<method name="hinge_joint_set_jolt_param">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="param" type="int" enum="JoltPhysicsServer3D.HingeJointParamJolt" />
+			<param index="2" name="value" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="joint_get_enabled" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
+		<method name="joint_get_solver_position_iterations">
+			<return type="int" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
+		<method name="joint_get_solver_velocity_iterations">
+			<return type="int" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
+		<method name="joint_set_enabled">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="enabled" type="bool" />
+			<description>
+			</description>
+		</method>
+		<method name="joint_set_solver_position_iterations">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="value" type="int" />
+			<description>
+			</description>
+		</method>
+		<method name="joint_set_solver_velocity_iterations">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="value" type="int" />
+			<description>
+			</description>
+		</method>
+		<method name="slider_joint_get_jolt_flag" qualifiers="const">
+			<return type="bool" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="flag" type="int" enum="JoltPhysicsServer3D.SliderJointFlagJolt" />
+			<description>
+			</description>
+		</method>
+		<method name="slider_joint_get_jolt_param" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="param" type="int" enum="JoltPhysicsServer3D.SliderJointParamJolt" />
+			<description>
+			</description>
+		</method>
+		<method name="slider_joint_set_jolt_flag">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="flag" type="int" enum="JoltPhysicsServer3D.SliderJointFlagJolt" />
+			<param index="2" name="enabled" type="bool" />
+			<description>
+			</description>
+		</method>
+		<method name="slider_joint_set_jolt_param">
+			<return type="void" />
+			<param index="0" name="joint" type="RID" />
+			<param index="1" name="param" type="int" enum="JoltPhysicsServer3D.SliderJointParamJolt" />
+			<param index="2" name="value" type="float" />
+			<description>
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="HINGE_JOINT_LIMIT_SPRING_FREQUENCY" value="100" enum="HingeJointParamJolt">
+		</constant>
+		<constant name="HINGE_JOINT_LIMIT_SPRING_DAMPING" value="101" enum="HingeJointParamJolt">
+		</constant>
+		<constant name="HINGE_JOINT_MOTOR_MAX_TORQUE" value="102" enum="HingeJointParamJolt">
+		</constant>
+		<constant name="HINGE_JOINT_FLAG_USE_LIMIT_SPRING" value="100" enum="HingeJointFlagJolt">
+		</constant>
+		<constant name="SLIDER_JOINT_LIMIT_SPRING_FREQUENCY" value="100" enum="SliderJointParamJolt">
+		</constant>
+		<constant name="SLIDER_JOINT_LIMIT_SPRING_DAMPING" value="101" enum="SliderJointParamJolt">
+		</constant>
+		<constant name="SLIDER_JOINT_MOTOR_TARGET_VELOCITY" value="102" enum="SliderJointParamJolt">
+		</constant>
+		<constant name="SLIDER_JOINT_MOTOR_MAX_FORCE" value="103" enum="SliderJointParamJolt">
+		</constant>
+		<constant name="SLIDER_JOINT_FLAG_USE_LIMIT" value="100" enum="SliderJointFlagJolt">
+		</constant>
+		<constant name="SLIDER_JOINT_FLAG_USE_LIMIT_SPRING" value="101" enum="SliderJointFlagJolt">
+		</constant>
+		<constant name="SLIDER_JOINT_FLAG_ENABLE_MOTOR" value="102" enum="SliderJointFlagJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_SWING_MOTOR_TARGET_VELOCITY_Y" value="100" enum="ConeTwistJointParamJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_SWING_MOTOR_TARGET_VELOCITY_Z" value="101" enum="ConeTwistJointParamJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_TWIST_MOTOR_TARGET_VELOCITY" value="102" enum="ConeTwistJointParamJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_SWING_MOTOR_MAX_TORQUE" value="103" enum="ConeTwistJointParamJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_TWIST_MOTOR_MAX_TORQUE" value="104" enum="ConeTwistJointParamJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_FLAG_USE_SWING_LIMIT" value="100" enum="ConeTwistJointFlagJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_FLAG_USE_TWIST_LIMIT" value="101" enum="ConeTwistJointFlagJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_FLAG_ENABLE_SWING_MOTOR" value="102" enum="ConeTwistJointFlagJolt">
+		</constant>
+		<constant name="CONE_TWIST_JOINT_FLAG_ENABLE_TWIST_MOTOR" value="103" enum="ConeTwistJointFlagJolt">
+		</constant>
+		<constant name="G6DOF_JOINT_LINEAR_SPRING_FREQUENCY" value="100" enum="G6DOFJointAxisParamJolt">
+		</constant>
+		<constant name="G6DOF_JOINT_LINEAR_LIMIT_SPRING_FREQUENCY" value="101" enum="G6DOFJointAxisParamJolt">
+		</constant>
+		<constant name="G6DOF_JOINT_LINEAR_LIMIT_SPRING_DAMPING" value="102" enum="G6DOFJointAxisParamJolt">
+		</constant>
+		<constant name="G6DOF_JOINT_ANGULAR_SPRING_FREQUENCY" value="103" enum="G6DOFJointAxisParamJolt">
+		</constant>
+		<constant name="G6DOF_JOINT_FLAG_ENABLE_LINEAR_LIMIT_SPRING" value="100" enum="G6DOFJointAxisFlagJolt">
+		</constant>
+		<constant name="G6DOF_JOINT_FLAG_ENABLE_LINEAR_SPRING_FREQUENCY" value="101" enum="G6DOFJointAxisFlagJolt">
+		</constant>
+		<constant name="G6DOF_JOINT_FLAG_ENABLE_ANGULAR_SPRING_FREQUENCY" value="102" enum="G6DOFJointAxisFlagJolt">
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VehicleDifferentialSettings" inherits="Resource" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Differential settings.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="differential_ratio" type="float" setter="set_differential_ratio" getter="get_differential_ratio" default="3.42">
+			Rotations of the wheels per rotation of the engine.
+		</member>
+		<member name="left_wheel_index" type="int" setter="set_left_wheel_index" getter="get_left_wheel_index" default="-1">
+			Index of the left wheel.
+		</member>
+		<member name="open" type="bool" setter="set_open" getter="is_open" default="false">
+			Open differential allows the left and right wheel to rotate independently.
+		</member>
+		<member name="right_wheel_index" type="int" setter="set_right_wheel_index" getter="get_right_wheel_index" default="-1">
+			Index of the right wheel.
+		</member>
+		<member name="slip_ratio" type="float" setter="set_slip_ratio" getter="get_slip_ratio" default="1.4">
+			Maximum slip ratio used for closed differentials.
+		</member>
+		<member name="split" type="float" setter="set_split" getter="get_split" default="0.5">
+			Torque split between the left and right wheel, 0.0 = full left, 0.5 = equal, 1.0 = full right.
+		</member>
+		<member name="steering_inertia" type="float" setter="set_steering_inertia" getter="get_steering_inertia" default="10.0">
+			Inertia of the steering mechanism.
+		</member>
+		<member name="torque_ratio" type="float" setter="set_torque_ratio" getter="get_torque_ratio" default="1.0">
+			How much of the engine torque this differential recieves, the sum of all differentials should equal 1.0.
+		</member>
+	</members>
+</class>

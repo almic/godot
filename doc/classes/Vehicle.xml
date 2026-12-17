@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Vehicle" inherits="RigidBody3D" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Vehicle body.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_acceleration" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Current linear acceleration of the vehicle.
+			</description>
+		</method>
+		<method name="get_controller" qualifiers="const">
+			<return type="VehicleController" />
+			<description>
+				Controller object, used to operate the vehicle.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="settings" type="VehicleSettings" setter="set_settings" getter="get_settings">
+			Vehicle settings.
+		</member>
+		<member name="wheel_collision_mode" type="int" setter="set_wheel_collision_mode" getter="get_wheel_collision_mode" enum="Vehicle.WheelCollisionMode" default="2">
+			Collision method of wheels, cylinder provides the most accurate simulation but is the most costly in performance.
+		</member>
+		<member name="wheel_nodes" type="Node3D[]" setter="set_wheel_nodes" getter="get_wheel_nodes">
+			Wheel nodes, only available in instanced scenes. The vehicle scene stores the node paths.
+		</member>
+		<member name="wheel_paths" type="NodePath[]" setter="set_wheel_node_paths" getter="get_wheel_node_paths" default="[]">
+			Wheel node paths. This is saved to vehicle scenes.
+		</member>
+		<member name="wheel_sphere_test_radius" type="float" setter="set_wheel_sphere_test_radius" getter="get_wheel_sphere_test_radius" default="0.5">
+			Radius of the sphere when using the sphere collision mode.
+		</member>
+	</members>
+	<constants>
+		<constant name="WHEEL_COLLISION_RAYCAST" value="0" enum="WheelCollisionMode">
+		</constant>
+		<constant name="WHEEL_COLLISION_SPHERE" value="1" enum="WheelCollisionMode">
+		</constant>
+		<constant name="WHEEL_COLLISION_CYLINDER" value="2" enum="WheelCollisionMode">
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WheelBaseSettings" inherits="Resource" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Base class for wheel settings.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_forward" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Forward direction of the wheel in the neutral steer position, relative to the vehicle body.
+			</description>
+		</method>
+		<method name="get_steering_axis" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Steering axis of the wheel, relative to the vehicle body.
+			</description>
+		</method>
+		<method name="get_suspension_direction" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Suspension direction of the wheel, relative to the vehicle body.
+			</description>
+		</method>
+		<method name="get_up" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Up direction of the wheel in the neutral steer position, relative to the vehicle body.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="camber" type="float" setter="set_camber" getter="get_camber" default="0.0">
+			Camber angle of the wheel. Influences contact patch area at rest and during turns. Some negative camber is generally desired.
+		</member>
+		<member name="caster_angle" type="float" setter="set_caster_angle" getter="get_caster_angle" default="0.0">
+			Caster angle of the steering axis. Influences the pivot point of the wheel, positive caster is generally desired (negative for right wheels) as it helps return wheels to neutral steering after a turn, and stabilizes them at high speeds.
+		</member>
+		<member name="initial_steer" type="float" setter="set_initial_steer" getter="get_initial_steer" default="0.0">
+			Initial steering angle of the wheel. Useful mainly to see in the editor how a wheel turns given the caster and kingpin angles.
+		</member>
+		<member name="kingpin_angle" type="float" setter="set_kingpin_angle" getter="get_kingpin_angle" default="0.0">
+			Kingpin angle of the steering axis. Influences the pivot point of the wheel, positive kingpin angle is generally desired (negative for right wheels) as it helps balance the body during turns and stabilizes the wheels at high speeds. This effectively raises and lowers the wheel at certain steering angles.
+		</member>
+		<member name="knuckle_length" type="float" setter="set_knuckle_length" getter="get_knuckle_length" default="0.06">
+			Distance from the steering knuckle to the wheel center. The wheel itself must be at least 0.1cm from the vehicle centerline to have any effect.
+		</member>
+		<member name="position" type="Vector3" setter="set_position" getter="get_position" default="Vector3(0, 0, 0)">
+			Position of the wheel relative to the body. The wheel is further offset by the knuckle length.
+		</member>
+		<member name="radius" type="float" setter="set_radius" getter="get_radius" default="0.3">
+			Radius of the wheel in meters.
+		</member>
+		<member name="spring_damping" type="float" setter="set_spring_damping" getter="get_spring_damping" default="0.5">
+			Damping parameter of the suspension.
+		</member>
+		<member name="spring_frequency" type="float" setter="set_spring_frequency" getter="get_spring_frequency" default="1.5">
+			Frequency parameter of the suspension.
+		</member>
+		<member name="spring_mode" type="int" setter="set_spring_mode" getter="get_spring_mode" enum="WheelBaseSettings.SpringMode" default="0">
+			Spring mode of the suspension. Stiffness makes the parameters match real world values, while frequency calculates the suspension using the vehicle mass.
+		</member>
+		<member name="spring_stiffness" type="float" setter="set_spring_stiffness" getter="get_spring_stiffness" default="0.0">
+			Stiffness parameter of the suspension.
+		</member>
+		<member name="suspension_enable_force_point" type="bool" setter="set_enable_suspension_force_point" getter="get_enable_suspension_force_point" default="false">
+			Use a point relative to the vehicle where suspension forces apply, instead of the wheel contact point.
+		</member>
+		<member name="suspension_force_point" type="Vector3" setter="set_suspension_force_point" getter="get_suspension_force_point" default="Vector3(0, 0, 0)">
+			Point relative to the vehicle where suspension forces apply.
+		</member>
+		<member name="suspension_forward_angle" type="float" setter="set_suspension_forward_angle" getter="get_suspension_forward_angle" default="0.0">
+			Forward angle of the suspension.
+		</member>
+		<member name="suspension_max_length" type="float" setter="set_suspension_max_length" getter="get_suspension_max_length" default="0.5">
+			Maximum length in meters of the suspension
+		</member>
+		<member name="suspension_min_length" type="float" setter="set_suspension_min_length" getter="get_suspension_min_length" default="0.3">
+			Minimum length in meters of the suspension, at which point the suspension acts as a rigid collision.
+		</member>
+		<member name="suspension_preload_length" type="float" setter="set_suspension_preload_length" getter="get_suspension_preload_length" default="0.0">
+			Preload length of the spring, where the natural length of the spring is max length plus preload length. Generally you should leave this at zero.
+		</member>
+		<member name="suspension_sideways_angle" type="float" setter="set_suspension_sideways_angle" getter="get_suspension_sideways_angle" default="0.0">
+			Outwards angle of the suspension.
+		</member>
+		<member name="toe" type="float" setter="set_toe" getter="get_toe" default="0.0">
+			Toe angle of the wheel. Influences the inner rotation of the wheel at rest, some positive toe on the front tires is generally desired (negative for right wheels) as it helps with straight-line stability at high speeds.
+		</member>
+		<member name="width" type="float" setter="set_width" getter="get_width" default="0.1">
+			Width of the wheel in meters.
+		</member>
+	</members>
+	<constants>
+		<constant name="SPRING_MODE_FREQUENCY" value="0" enum="SpringMode">
+		</constant>
+		<constant name="SPRING_MODE_STIFFNESS" value="1" enum="SpringMode">
+		</constant>
+	</constants>
+</class>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="VehicleController" inherits="RefCounted" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Base class for vehicle control.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_speed_kmh" qualifiers="const">
+			<return type="float" />
+			<description>
+				Tire speed in kilometers per hour.
+			</description>
+		</method>
+		<method name="get_speed_mph" qualifiers="const">
+			<return type="float" />
+			<description>
+				Tire speed in miles per hour.
+			</description>
+		</method>
+		<method name="get_suspension_length" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="wheel_index" type="int" />
+			<description>
+				Suspension length of a specific wheel.
+			</description>
+		</method>
+	</methods>
+</class>

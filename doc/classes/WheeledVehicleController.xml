@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WheeledVehicleController" inherits="VehicleController" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Controller for wheeled vehicles.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="get_brake_input" qualifiers="const">
+			<return type="float" />
+			<description>
+				Current brake input value.
+			</description>
+		</method>
+		<method name="get_current_gear" qualifiers="const">
+			<return type="int" />
+			<description>
+				Current transmission gear.
+			</description>
+		</method>
+		<method name="get_current_rpm" qualifiers="const">
+			<return type="float" />
+			<description>
+				Current engine RPM.
+			</description>
+		</method>
+		<method name="get_forward_input" qualifiers="const">
+			<return type="float" />
+			<description>
+				Current forward (acceleration/ deceleraction) input value.
+			</description>
+		</method>
+		<method name="get_handbrake_input" qualifiers="const">
+			<return type="float" />
+			<description>
+				Current handbrake input value.
+			</description>
+		</method>
+		<method name="get_right_input" qualifiers="const">
+			<return type="float" />
+			<description>
+				Current right (steering) input value.
+			</description>
+		</method>
+		<method name="get_wheel_info" qualifiers="const">
+			<return type="Dictionary[]" />
+			<description>
+				Obtain wheel data for a specific wheel.
+				[code]has_contact[/code]: Boolean result of the wheel's contact state.
+				[code]contact_position[/code]: Contact position in global space, only exists if [code]has_contact[/code] is [code]true[/code].
+				[code]slip_long[/code]: Velocity difference between the ground and wheel relative to ground velocity in the wheel's direction of rotation (forward).
+				[code]slip_lat[/code]: Velocity difference between the ground and the wheel relative to ground velocity in the sideways direction, or the wheel's axis of rotation (right).
+				[code]steer_angle[/code]: Current steer angle from -pi to +pi. Positive is to the left.
+				[code]angular_velocity[/code]: Current wheel rotation speed on its axis of rotation, in radians per second. Positive means the wheel is rotating such that the vehicle is accelerating forward.
+				[code]rotation_angle[/code]: Current rotation angle of the wheel from 0 to 2pi radians. Useful to rotate a wheel mesh to match the simulated wheel body.
+				[code]lambda_lat[/code]: Total impulse (N s) applied along the sideways direction of the wheel.
+				[code]lambda_long[/code]: Total impulse (N s) applied along the forward direction of the wheel.
+			</description>
+		</method>
+		<method name="is_any_driven_wheel_slipping" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Whether one or more wheels which are connected to the engine are currently slipping, which is when a wheel has no contact, or the contact longitudinal velocity between the wheel and the contact object differ by more than 10%.
+			</description>
+		</method>
+		<method name="set_driver_input">
+			<return type="void" />
+			<param index="0" name="forward" type="float" />
+			<param index="1" name="right" type="float" />
+			<param index="2" name="brake" type="float" />
+			<param index="3" name="handbrake" type="float" />
+			<description>
+				Set the vehicle input. Forward and right are from -1.0 to +1.0, while brake and handbrake are from 0.0 to 1.0.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="virtual_steer" type="float" setter="set_virtual_steer" getter="get_virtual_steer" default="0.0">
+			Virtual steer input, requires virtual_steer_enabled to be true.
+		</member>
+		<member name="virtual_steer_acceleration" type="float" setter="set_virtual_steer_acceleration" getter="get_virtual_steer_acceleration" default="0.0">
+			Acceleration for virtual steering, how quickly the steering wheel changes angle based on the virtual input.
+		</member>
+		<member name="virtual_steer_enabled" type="bool" setter="set_virtual_steer_enabled" getter="is_virtual_steer_enabled" default="false">
+			If virtual steering is enabled. This is a simple way to smooth out abrupt changes to input, such as when using a keyboard that only reads full left (-1.0), center (0.0), and full right (+1.0).
+		</member>
+		<member name="virtual_steer_feedback" type="float" setter="set_virtual_steer_feedback" getter="get_virtual_steer_feedback" default="0.0">
+			Percentage of wheel forces applied back to virtual steering.
+		</member>
+		<member name="virtual_steer_max_speed" type="float" setter="set_virtual_steer_max_speed" getter="get_virtual_steer_max_speed" default="0.0">
+			Maximum rate of change to steering.
+		</member>
+		<member name="virtual_steer_velocity" type="float" setter="set_virtual_steer_velocity" getter="get_virtual_steer_velocity" default="0.0">
+			Current velocity of virtual steering.
+		</member>
+	</members>
+</class>

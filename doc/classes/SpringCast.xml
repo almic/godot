@@ -57,7 +57,7 @@
 			</description>
 		</method>
 		<method name="get_contact_body" qualifiers="const">
-			<return type="PhysicsBody3D" />
+			<return type="Object" />
 			<param index="0" name="body_index" type="int" />
 			<description>
 				Get a contact body. There must be collisions to call this method.
@@ -74,6 +74,13 @@
 			<param index="0" name="body_index" type="int" />
 			<description>
 				Get a contact body RID. There must be collisions to call this method.
+			</description>
+		</method>
+		<method name="get_contact_friction" qualifiers="const">
+			<return type="Vector3" />
+			<param index="0" name="body_index" type="int" />
+			<description>
+				Friction vector whose magnitude is the force in Newtons.
 			</description>
 		</method>
 		<method name="get_contact_normal" qualifiers="const">
@@ -121,10 +128,28 @@
 				Get the number of contact shapes for a specific body. There must be collisions to call this method.
 			</description>
 		</method>
+		<method name="get_forward_input" qualifiers="const">
+			<return type="Vector3" />
+			<description>
+				Current forward input, reduces friction in this direction. Useful to model a floating rigid body character.
+			</description>
+		</method>
+		<method name="get_forward_max_speed" qualifiers="const">
+			<return type="float" />
+			<description>
+				Maximum speed, in meters per second, in the forward input direction. Begins applying friction when speed exceeds this value.
+			</description>
+		</method>
 		<method name="get_friction_lambda" qualifiers="const">
 			<return type="float" />
 			<description>
 				Get the total impulse force (N s) applied as planar friction.
+			</description>
+		</method>
+		<method name="get_main_body_object" qualifiers="const">
+			<return type="PhysicsBody3D" />
+			<description>
+				The body this spring is attached to.
 			</description>
 		</method>
 		<method name="get_spring_lambda" qualifiers="const">
@@ -143,6 +168,12 @@
 			<return type="bool" />
 			<description>
 				Returns true if the spring has been compressed to its minimum length and applied rigid collision forces.
+			</description>
+		</method>
+		<method name="is_active" qualifiers="const">
+			<return type="bool" />
+			<description>
+				If the constraint is enabled and the attached body is active.
 			</description>
 		</method>
 		<method name="is_colliding" qualifiers="const">
@@ -193,6 +224,18 @@
 				Set the spring's active status. Active spring casts will collide and apply forces to bodies while they are in the physics simulation (see [method is_constraint_added]).
 			</description>
 		</method>
+		<method name="set_forward_input">
+			<return type="void" />
+			<param index="0" name="forward_input" type="Vector3" />
+			<description>
+			</description>
+		</method>
+		<method name="set_forward_max_speed">
+			<return type="void" />
+			<param index="0" name="forward_max_speed" type="float" />
+			<description>
+			</description>
+		</method>
 	</methods>
 	<members>
 		<member name="auto_add_enabled" type="bool" setter="set_auto_add_enabled" getter="is_auto_add_enabled" default="true">
@@ -205,7 +248,7 @@
 		<member name="debug_custom_color" type="Color" setter="set_debug_custom_color" getter="get_debug_custom_color" default="Color(0, 0, 0, 0)">
 			Color of the debug shape in game, used when the spring is not colliding with anything. The default color, transparent black [code]Color(0.0, 0.0, 0.0)[/code], causes the debug shape to be rendered using the color from [member ProjectSettings.debug/shapes/collision/shape_color].
 		</member>
-		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled" default="false">
+		<member name="enabled" type="bool" setter="set_enabled" getter="is_enabled">
 			The active status of the spring. When enabled and added to the physics simulation (see [method is_constraint_added]), it will collide and apply forces.
 		</member>
 		<member name="main_body" type="NodePath" setter="set_main_body" getter="get_main_body" default="NodePath(&quot;&quot;)">
@@ -226,7 +269,7 @@
 					spring_fraction_list: PackedFloat32Array,
 					average_contact_point_list: PackedVector3Array,
 					average_normal_list: PackedVector3Array
-			) -> Array[RID]:
+			) -&gt; Array[RID]:
 				# As a simple case, drop RIDs that exceed a preferred slope angle if any normal is within that angle
 				# NOTE: you may set a higher maximum angle on the spring settings and use a lower angle here
 
@@ -236,15 +279,18 @@
 				var preferred: Array[RID] = Array()
 				for i in range(average_normal_list.size()):
 					var normal: Vector3 = average_normal_list[i]
-					if normal.dot(global_up) >= cos_preferred:
+					if normal.dot(global_up) &gt;= cos_preferred:
 						preferred.append(rid_list[i])
 
-				if preferred.size() > 0:
+				if preferred.size() &gt; 0:
 					return preferred
 
 				return rid_list
 			[/gdscript]
 			[/codeblocks]
+		</member>
+		<member name="rest_offset" type="float" setter="set_rest_offset" getter="get_rest_offset" default="0.0">
+			Offset from the max length where the spring is at equilibrium and not pushing back.
 		</member>
 		<member name="settings" type="SpringCastSettings" setter="set_settings" getter="get_settings">
 			The spring settings for this spring cast.

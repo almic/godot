@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="WheeledVehicleControllerSettings" inherits="VehicleControllerSettings" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+		Wheeled vehicle controller settings.
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<members>
+		<member name="differential_slip_ratio" type="float" setter="set_differential_slip_ratio" getter="get_differential_slip_ratio" default="1.4">
+			Ratio max / min average wheel speed of each differential (measured at the clutch). When the ratio is exceeded all torque gets distributed to the differential with the minimal average velocity. This allows implementing a limited slip differential between differentials. Use the [code]open_differential[/code] setting to get open differential. Value should be > 1.
+		</member>
+		<member name="differentials" type="VehicleDifferentialSettings[]" setter="set_differentials" getter="get_differentials" default="[]">
+			Differential settings. There should be one per pair of wheels, even those that do not receive torque from the engine.
+		</member>
+		<member name="engine" type="VehicleEngineSettings" setter="set_engine_settings" getter="get_engine_settings">
+			Engine settings.
+		</member>
+		<member name="open_differential" type="bool" setter="set_open_differential" getter="is_open_differential" default="false">
+			If the vehicle uses an open differential between it's individual wheel differentials, allowing pairs of wheels to turn at any rate.
+		</member>
+		<member name="transmission" type="VehicleTransmissionSettings" setter="set_transmission_settings" getter="get_transmission_settings">
+			Transmission settings.
+		</member>
+		<member name="virtual_steer_acceleration" type="float" setter="set_virtual_steer_acceleration" getter="get_virtual_steer_acceleration" default="10.0">
+			Acceleration for virtual steering.
+		</member>
+		<member name="virtual_steer_enabled" type="bool" setter="set_virtual_steer_enabled" getter="is_virtual_steer_enabled" default="false">
+			If virtual steering is enabled. This is a simple way to smooth out abrupt changes to input, such as when using a keyboard that only reads full left (-1.0), center (0.0), and full right (+1.0).
+		</member>
+		<member name="virtual_steer_feedback" type="float" setter="set_virtual_steer_feedback" getter="get_virtual_steer_feedback" default="1.0">
+			Percentage of wheel forces applied back to virtual steering.
+		</member>
+		<member name="virtual_steer_max_speed" type="float" setter="set_virtual_steer_max_speed" getter="get_virtual_steer_max_speed" default="2.0">
+			Maximum rate of change to steering.
+		</member>
+	</members>
+</class>
